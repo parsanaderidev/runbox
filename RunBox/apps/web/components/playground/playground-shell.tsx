@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, Suspense } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { Loader2, Share2 } from "lucide-react";
@@ -49,7 +49,7 @@ function asLanguageKey(language: string): LanguageKey {
   return "python";
 }
 
-export default function PlaygroundShell() {
+function PlaygroundShellInner() {
   const searchParams = useSearchParams();
 
   const [language, setLanguage] = useState<LanguageKey>("python");
@@ -254,5 +254,13 @@ export default function PlaygroundShell() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PlaygroundShell() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center p-8 text-slate-400">Loading playground...</div>}>
+      <PlaygroundShellInner />
+    </Suspense>
   );
 }

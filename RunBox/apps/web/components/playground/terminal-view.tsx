@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-if (typeof globalThis !== "undefined" && typeof (globalThis as typeof globalThis & { self?: unknown }).self === "undefined") {
-  (globalThis as typeof globalThis & { self?: unknown }).self = globalThis;
-}
-
 type TerminalViewProps = {
   lines: string[];
 };
@@ -32,8 +28,12 @@ export default function TerminalView({ lines }: TerminalViewProps) {
     let termInstance: any | null = null;
 
     async function init() {
+      // Polyfill for xterm.js
+      if (typeof window !== "undefined" && !(window as any).self) {
+        (window as any).self = window;
+      }
+      
       const { Terminal } = await import("xterm");
-      await import("xterm/css/xterm.css");
 
       if (!containerRef.current || disposed) {
         return;
